@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Toolkit 🎨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+
+  <!--HEADER-->
+  <header>
+    <img src="assets/images/bg.png" class="logo-img" alt="2D Toolkit">
+    <!--Challenge Mode - centred-->
+    <div class="header-center">
+      <button class="hbtn btn-challenge-mode" id="btn-challenge-mode">🏆 Challenge Mode</button>
+    </div>
+    <!--Right buttons-->
+    <div class="header-btns">
+      <button class="hbtn btn-home" onclick="window.location.href='splash.html'">🏠 Home</button>
+      <button class="hbtn btn-music" id="btn-music">🎵 Music</button>
+      <button class="hbtn btn-save" id="btn-save">💾 Save</button>
+    </div>
+  </header>
+
+  <!--Main area-->
+  <div class="main">
+
+    <div class="left-panel">
+      <div class="panel-title">Shapes</div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+    </div>
+
+    <div class="right-panel">
+      <div class="props-title">✏️ Properties</div>
+
+      <div class="empty-state" id="empty-state">
+        <div class="big-emoji">👆</div>
+        <div>Tap a shape to edit it!</div>
+      </div>
+
+      <div id="props-content" style="display:none; flex-direction:column; gap:14px;">
+
+        <div class="prop-group">
+          <div class="prop-label">Fill Color</div>
+          <div class="color-grid" id="color-grid"></div>
+          <div class="custom-color-row">
+            <input type="color" id="custom-color" value="#ff6b6b">
+            <span>Custom</span>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <div class="prop-label">Rotation</div>
+          <div class="slider-row">
+            <input type="range" id="rotate-slider" min="0" max="360" value="0">
+            <span class="slider-val" id="rotate-val">0°</span>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <div class="prop-label">Scale</div>
+          <div class="slider-row">
+            <input type="range" id="scale-slider" min="20" max="300" value="100">
+            <span class="slider-val" id="scale-val">100%</span>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <div class="prop-label">Actions</div>
+          <div class="action-btns">
+            <button class="abtn abtn-dup"        id="btn-dup">📋 Duplicate</button>
+            <button class="abtn abtn-delete"     id="btn-delete">🗑 Delete</button>
+            <button class="abtn abtn-delete-all" id="btn-clear-props">🗑 Delete All</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!--Challenge Bar - hidden by default-->
+  <div class="challenge-bar" id="challenge-bar" style="display:none;">
+    <div class="challenge-left">
+      <span class="challenge-badge easy" id="challenge-badge">⭐ EASY</span>
+      <span class="challenge-text" id="challenge-text">Click 🎯 New Challenge to get a task!</span>
+    </div>
+    <div class="challenge-mid">
+      <div class="challenge-lives" id="challenge-lives">
+        <span class="life" id="life-1">❤️</span>
+        <span class="life" id="life-2">❤️</span>
+        <span class="life" id="life-3">❤️</span>
+      </div>
+      <div class="challenge-score-wrap">
+        <span class="challenge-score-label">Score:</span>
+        <span class="challenge-score" id="challenge-score">0</span>
+      </div>
+    </div>
+    <div class="challenge-right">
+      <button class="cbtn cbtn-new"   id="btn-new-challenge">🎯 New Challenge</button>
+      <button class="cbtn cbtn-check" id="btn-challenge-check" disabled>✅ Check</button>
+      <button class="cbtn cbtn-reset" id="btn-challenge-reset">↩ Reset</button>
+    </div>
+  </div>
+
+  <!-- Congrats overlay -->
+  <div id="congrats-overlay" style="display:none;">
+    <div id="congrats-popup">
+      <div class="congrats-emoji">🏆</div>
+      <div class="congrats-title">You Did It!</div>
+      <div class="congrats-sub">You completed all challenges!</div>
+      <div class="congrats-score-wrap">Final Score: <span id="congrats-score">0</span></div>
+      <button id="btn-congrats-close">🎯 Play Again</button>
+    </div>
+  </div>
+
+  <!-- Game Over overlay -->
+  <div id="gameover-overlay" style="display:none;">
+    <div id="gameover-popup">
+      <div class="gameover-emoji">💔</div>
+      <div class="gameover-title">Game Over!</div>
+      <div class="gameover-sub">You ran out of lives.</div>
+      <div class="gameover-score-wrap">Score: <span id="gameover-score">0</span></div>
+      <button id="btn-gameover-close">🔄 Try Again</button>
+    </div>
+  </div>
+
+  <audio id="bg-music" loop>
+    <source src="assets/audio/bg-music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="src/script.js"></script>
+</body>
+</html>

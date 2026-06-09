@@ -1,0 +1,539 @@
+:root {
+  --bg: #fff9f0;               
+  --border-color: #ffe0b2;     
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── TIJELO STRANICE ──────────────────────────────────────────
+  Glavni layout*/
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  height: 100vh;       
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; 
+}
+
+/*HEADER*/
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 22px;
+  background: #fff;
+  border-bottom: 3px solid var(--border-color);
+  box-shadow: 0 2px 10px rgba(255,180,80,.15);
+  flex-shrink: 0;
+}
+
+/* Logo sa gradijent tekstom */
+.logo {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.6rem;
+  /*Sareni tekst*/
+  background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 1px;
+}
+
+/*Dumad u headeru*/
+.header-btns { display: flex; gap: 10px; }
+
+/*Osnovna klasa za sva dugmad u headeru*/
+.hbtn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  border: none;
+  border-radius: 50px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.hbtn:hover  { transform: scale(1.06); box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+
+.hbtn:active { transform: scale(.96); }
+
+.btn-save  { background: linear-gradient(135deg, #4d96ff, #6bcb77); color: #fff; }
+
+/*GLAVNI LAYOUT - RADNA PLOCA
+   Horizontalni flex kontejner: lijevi panel + canvas + desni panel */
+.main {
+  display: flex;
+  flex: 1;         
+  overflow: hidden;
+  min-height: 0; 
+}
+
+/*LIJEVI PANEL*/
+.left-panel {
+  width: 130px;
+  background: #fff;
+  border-right: 3px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 8px;
+  gap: 4px;
+  overflow-y: auto; /*scroll samo ako ima previse oblika*/
+  flex-shrink: 0;
+}
+
+/*Shapes naslov*/
+.panel-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.05rem;
+  color: #ff8c42;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+/*Dugme za oblik*/
+.shape-btn {
+  width: 100px;
+  background: #fff;
+  border: 2.5px solid var(--border-color);
+  border-radius: 16px;
+  padding: 5px 6px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: all .18s;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  user-select: none;
+}
+.shape-btn:hover {
+  border-color: #ffb347;
+  background: #fff8ee;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 16px rgba(255,180,80,.22);
+}
+.shape-btn:active { transform: scale(.95); }
+
+.shape-btn .label {
+  font-family: 'Fredoka One', cursive;
+  font-size: .78rem;
+  color: #666;
+}
+
+/*Kontejner za ikonu oblika*/
+.shape-icon { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+.shape-icon svg { width: 100%; height: 100%; }
+
+/*CANVAS - RADNA PLOCA*/
+.canvas-wrap {
+  flex: 1;        
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+  background: #fff9f0;
+  overflow: hidden;
+  min-width: 0;  
+}
+
+/* Glavni canvas*/
+#canvas {
+  background: #fff;
+  border-radius: 20px;
+  border: 3px solid var(--border-color);
+  box-shadow: 0 8px 32px rgba(255,180,80,.15);
+  cursor: default;
+  display: block;
+  touch-action: none;
+}
+
+/*DESNI PANEL*/
+.right-panel {
+  width: 210px;
+  background: #fff;
+  border-left: 3px solid var(--border-color);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;  /* Scroll ako ima puno osobina */
+  flex-shrink: 0;    /* Panel ne smije da se skupi */
+}
+
+/*Naslov desnog panela*/
+.props-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  color: #ff8c42;
+  text-align: center;
+}
+
+/*Kada nijedan oblik nije selektovan tj. prazno stanje*/
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 0;
+  color: #bbb;
+  font-size: .93rem;
+  font-weight: 600;
+  text-align: center;
+}
+/*Veliki emoji u praznom stanju*/
+.empty-state .big-emoji { font-size: 2.8rem; }
+
+/*Wrapper za jednu grupu osobina (labela + kontrola)*/
+.prop-group { display: flex; flex-direction: column; gap: 6px; }
+
+/*Labela iznad svake kontrole u desnom panelu*/
+.prop-label {
+  font-family: 'Fredoka One', cursive;
+  font-size: .88rem;
+  color: #888;
+  letter-spacing: .5px;
+}
+
+/*PALETA BOJA*/
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+/*Jedan kvadratic boje*/
+.swatch {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+.swatch:hover  { transform: scale(1.18); }
+.swatch.active { border-color: #333; transform: scale(1.18); }
+
+/*CUSTOM BOJE*/
+.custom-color-row {
+  display: flex; align-items: center; gap: 7px; margin-top: 2px;
+}
+/* Input za izbor boje*/
+.custom-color-row input[type=color] {
+  width: 32px; height: 32px;
+  border-radius: 8px; border: 2px solid var(--border-color);
+  padding: 2px; cursor: pointer; background: #fff;
+}
+/* Labela "Custom" pored color picker-a */
+.custom-color-row span { font-size: .8rem; color: #aaa; font-weight: 700; }
+
+/*SLIDERI*/
+.slider-row { display: flex; align-items: center; gap: 8px; }
+.slider-row input[type=range] {
+  flex: 1; accent-color: #ff8c42; cursor: pointer;
+}
+/*Prikaz vrijednosti na slideru*/
+.slider-val {
+  font-family: 'Fredoka One', cursive;
+  font-size: .9rem; color: #ff8c42;
+  min-width: 36px; text-align: right;
+}
+
+/*Dugmad Duplicate i Delete*/
+.action-btns { display: flex; gap: 7px; flex-direction: column; }
+.abtn {
+  font-family: 'Fredoka One', cursive; font-size: .88rem;
+  border: none; border-radius: 12px; padding: 9px;
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.abtn:hover  { transform: scale(1.04); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+.abtn:active { transform: scale(.94); }
+.abtn-dup    { background: #fff3e0; color: #e65100; }
+.abtn-delete { background: #ffe0e0; color: #e53935; }
+
+/*STILOVI ZA DUGMAD U HEADERU
+Specifični stilovi za Home i Music dugmad*/
+.btn-home  { background: #fff3e0; color: #ff8c42; border: 2px solid #ffe0b2; }
+.btn-music { background: #e8f4fd; color: #4d96ff; border: 2px solid #b3d9ff; }
+/* Logo slika u headeru */
+.logo-img {
+  height: 44px;
+  width: 44px;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
+.btn-random { background: linear-gradient(135deg, #c77dff, #4d96ff); color: #fff; border: none; }
+
+/* ── PEACHY BACKGROUND ─────────────────────────────────────────────────────── */
+body {
+  background: linear-gradient(135deg, #fde8d8 0%, #fdf0e8 40%, #fce8f0 100%);
+}
+
+header {
+  background: rgba(255,248,242,0.92);
+  backdrop-filter: blur(8px);
+  position: relative;
+}
+
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.left-panel {
+  background: rgba(255,248,242,0.85);
+  backdrop-filter: blur(6px);
+}
+
+.right-panel {
+  background: rgba(255,248,242,0.85);
+  backdrop-filter: blur(6px);
+}
+
+.canvas-wrap {
+  background: transparent;
+}
+
+#canvas {
+  background: #fffaf6;
+  box-shadow: 0 8px 40px rgba(255,140,80,.18);
+}
+
+.shape-btn {
+  background: rgba(255,252,248,0.9);
+}
+
+/* ── HEADER CHALLENGE BUTTON ───────────────────────────────────────────────── */
+.btn-challenge-mode { background: linear-gradient(135deg, #7209b7, #f72585); color: #fff; border: none; }
+.btn-challenge-mode.active { background: linear-gradient(135deg, #f72585, #7209b7); box-shadow: 0 0 0 3px rgba(247,37,133,0.35); }
+
+/* ── DELETE ALL ────────────────────────────────────────────────────────────── */
+.abtn-delete-all { background: #fde0e0; color: #b71c1c; border: 1.5px solid #ffcdd2; }
+
+/* ── CHALLENGE BAR ─────────────────────────────────────────────────────────── */
+.challenge-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #2d0050, #4a0080);
+  border-top: 3px solid #7209b7;
+  box-shadow: 0 -2px 16px rgba(114,9,183,0.25);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  min-height: 58px;
+}
+
+.challenge-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.challenge-badge {
+  font-family: 'Fredoka One', cursive;
+  font-size: .78rem;
+  letter-spacing: 1.5px;
+  padding: 3px 12px;
+  border-radius: 50px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,0.25);
+}
+.challenge-badge.easy   { background: #d4f5d4; color: #1b5e20; border-color: #a5d6a7; }
+.challenge-badge.medium { background: #fff3cd; color: #e65100; border-color: #ffcc80; }
+.challenge-badge.hard   { background: #fde0e0; color: #b71c1c; border-color: #ef9a9a; }
+
+.challenge-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: .9rem;
+  font-weight: 700;
+  color: #e8c4ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.challenge-result-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: .9rem;
+  padding: 3px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.challenge-result-text.ok   { background: #d4f5d4; color: #1b5e20; }
+.challenge-result-text.fail { background: #fde0e0; color: #b71c1c; }
+
+.challenge-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.challenge-lives {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.life {
+  font-size: 1.6rem;
+  line-height: 1;
+  transition: transform .2s, filter .2s;
+  filter: drop-shadow(0 2px 4px rgba(220,50,50,0.4));
+}
+
+.life.lost {
+  filter: grayscale(1) opacity(0.3);
+  transform: scale(0.8);
+}
+
+.challenge-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.challenge-score-label {
+  font-family: 'Fredoka One', cursive;
+  font-size: .88rem;
+  color: #c77dff;
+}
+
+.challenge-score {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: #ffd93d;
+  min-width: 36px;
+  transition: transform .2s;
+}
+
+.challenge-right {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cbtn {
+  font-family: 'Fredoka One', cursive;
+  font-size: .88rem;
+  border: none;
+  border-radius: 50px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+.cbtn:hover:not(:disabled) { transform: scale(1.06); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+.cbtn:active:not(:disabled) { transform: scale(.94); }
+.cbtn:disabled { opacity: 0.4; cursor: default; }
+.cbtn-new   { background: linear-gradient(135deg, #f72585, #ff8c42); color: #fff; }
+.cbtn-check { background: linear-gradient(135deg, #6bcb77, #4d96ff); color: #fff; }
+.cbtn-reset { background: #ffe0e0; color: #e53935; }
+
+/* ── CONGRATS & GAME OVER ──────────────────────────────────────────────────── */
+#congrats-overlay, #gameover-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn .3s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+#congrats-popup, #gameover-popup {
+  border-radius: 28px;
+  padding: 40px 48px 36px;
+  max-width: 400px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  animation: popIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+#congrats-popup {
+  background: linear-gradient(135deg, #fff9f0, #fff0fc);
+  border: 3px solid #ffd93d;
+  box-shadow: 0 16px 60px rgba(255,180,50,.35);
+}
+
+#gameover-popup {
+  background: linear-gradient(135deg, #1a001a, #2d0050);
+  border: 3px solid #f72585;
+  box-shadow: 0 16px 60px rgba(247,37,133,.35);
+}
+
+.congrats-emoji { font-size: 4rem; animation: bounce 1s ease infinite alternate; }
+.gameover-emoji { font-size: 4rem; animation: shake .5s ease; }
+
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%,60% { transform: translateX(-8px); }
+  40%,80% { transform: translateX(8px); }
+}
+
+.congrats-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.2rem;
+  background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gameover-title { font-family: 'Fredoka One', cursive; font-size: 2.2rem; color: #f72585; }
+.congrats-sub  { font-family: 'Nunito', sans-serif; font-weight: 700; color: #888; font-size: 1rem; }
+.gameover-sub  { font-family: 'Nunito', sans-serif; font-weight: 700; color: #c77dff; font-size: 1rem; }
+
+.congrats-score-wrap {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: #ff8c42;
+  background: #fff3e0;
+  padding: 8px 24px;
+  border-radius: 50px;
+}
+
+.gameover-score-wrap {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: #ffd93d;
+  background: rgba(255,255,255,0.08);
+  padding: 8px 24px;
+  border-radius: 50px;
+}
+
+#btn-congrats-close, #btn-gameover-close {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 32px;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: transform .15s, box-shadow .15s;
+}
+#btn-congrats-close:hover, #btn-gameover-close:hover { transform: scale(1.07); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+#btn-congrats-close { background: linear-gradient(135deg, #ffd93d, #ff8c42); color: #fff; }
+#btn-gameover-close { background: linear-gradient(135deg, #f72585, #7209b7); color: #fff; }
