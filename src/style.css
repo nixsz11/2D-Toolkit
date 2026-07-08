@@ -71,38 +71,422 @@ header {
 
 /*LIJEVI PANEL*/
 .left-panel {
-  width: 130px;
+  width: 210px;
   background: #fff;
   border-right: 3px solid var(--border-color);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /*minmax(0,...) sprecava da kolona
+    "naraste" preko dostupne sirine zbog necega unutar nje (npr. duga rijec bez razmaka
+    koja se ne moze prelomiti) - to je bio uzrok horizontalnog skrolovanja*/
+  align-content: flex-start;
+  justify-items: center;
+  padding: 8px 10px;
+  gap: 6px;
+  overflow-y: auto; /*scrolla samo ako ima previse oblika*/
+  overflow-x: hidden; /*dodatna sigurnosna kocnica - horizontalni scroll se vise ne treba
+    desiti nikad, ali ovo garantuje da se ni ne pojavi ako nesto ipak malo "pretekne"*/
+  scrollbar-gutter: stable;
+  flex-shrink: 0;
+}
+
+/*ALATI - PEN / ERASER - vizuelno odvojeni od oblika. width:100% ih tjera u sopstveni red
+  cak i u flex-wrap redu layout-u iznad*/
+.panel-divider {
+  grid-column: 1 / -1; /*puna sirina reda u grid layoutu (span sve 3 kolone)*/
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+  margin: 8px 0 6px;
+}
+
+/*Osnovna klasa za alate (Pen, Eraser) - slicna shape-btn ali drugaciji akcenat*/
+.tool-btn {
+  width: 58px;
+  min-width: 0; /*sprecava da grid/flex "auto" minimum sirine gura dugme sire od 58px*/
+  background: #fff;
+  border: 2.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 5px 4px 4px;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 8px;
-  gap: 4px;
-  overflow-y: auto; /*scroll samo ako ima previse oblika*/
+  justify-content: center;
+  gap: 5px;
+  transition: all .18s;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  user-select: none;
+}
+.tool-btn .shape-icon { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.tool-btn .label {
+  font-family: 'Fredoka One', cursive;
+  font-size: .64rem;
+  color: #666;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: break-word; /*duge etikete (RULER PEN, START OVER...) se prelome umjesto da guraju dugme sire*/
+  width: 100%;
+}
+.tool-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 16px rgba(0,0,0,.15);
+}
+.tool-btn:active { transform: scale(.95); }
+
+/* Pen dugme - narandzasto/roze kad je aktivno, da se jasno razlikuje od oblika */
+.pen-btn.active {
+  background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+  border-color: #ff8c42;
+  box-shadow: 0 0 0 3px rgba(255,140,80,.35);
+}
+.pen-btn.active .label { color: #fff; }
+
+/* Eraser dugme - aktivno stanje plavicasto da se razlikuje od pen-a */
+.eraser-btn.active {
+  background: linear-gradient(135deg, #4d96ff, #6bcb77);
+  border-color: #4d96ff;
+  box-shadow: 0 0 0 3px rgba(77,150,255,.35);
+}
+.eraser-btn.active .label { color: #fff; }
+
+/* Ruler Pen dugme - isti narandzasti akcenat kao Pen i Eraser, za vizuelnu dosljednost alata */
+.ruler-btn.active {
+  background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+  border-color: #ff8c42;
+  box-shadow: 0 0 0 3px rgba(255,140,80,.35);
+}
+.ruler-btn.active .label { color: #fff; }
+
+/* Animate dugme - ljubicasti akcenat, jasno drugaciji od pen (crveno/zuto) i eraser (plavo/zeleno) */
+.animate-btn.active {
+  background: linear-gradient(135deg, #c77dff, #4d96ff);
+  border-color: #c77dff;
+  box-shadow: 0 0 0 3px rgba(199,125,255,.35);
+}
+.animate-btn.active .label { color: #fff; }
+
+/* Cijela animaciona sekcija (config + running lista) - puna sirina panela */
+.anim-panel {
+  grid-column: 1 / -1; /*puna sirina reda u grid layoutu (span sve 3 kolone)*/
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Sekcija za konfigurisanje SLJEDECEG oblika - "tap a shape" hint ili izbor ponasanja */
+.anim-config {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 2px;
+}
+.anim-hint {
+  grid-column: 1 / -1;
+  font-family: 'Nunito', sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #888;
+  text-align: center;
+  line-height: 1.3;
+  padding: 2px 2px 4px;
+  transition: color .15s;
+}
+/*Kratko crveno upozorenje kad se klikne na ponasanje bez selektovanog oblika*/
+.anim-hint-alert { color: #e53935; }
+.abtn-anim         { width: auto; min-width: 0; background: #f3e9ff; color: #7b2fbf; font-size: .68rem; padding: 8px 3px; }
+.abtn-anim.active  { background: linear-gradient(135deg, #c77dff, #4d96ff); color: #fff; }
+.abtn-anim:disabled{ opacity: .45; cursor: default; }
+.anim-start-wrap   { width: 100%; }
+.abtn-anim-start   { width: 100%; background: linear-gradient(135deg, #6bcb77, #4d96ff); color: #fff; font-size: .78rem; padding: 7px 4px; }
+
+/*Podnaslov "Special Animations" - jasno vizuelno odvojen od pet dugmica po obliku iznad*/
+.special-anim-title {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 2px dashed #ffd9a8;
+  color: #4d96ff;
+}
+/*4 dugmeta u 2x2 gridu - primjenjuju se na SVE oblike odjednom, zato razlicita (plavo-zelena)
+  boja od pojedinacnih ponasanja iznad (koja su ljubicasta)*/
+.special-anim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.abtn-special {
+  background: #f3e9ff;
+  color: #7b2fbf;
+  font-size: .62rem;
+  padding: 8px 3px;
+  text-align: center;
+}
+/*Aktivno (pokrenuto) stanje - ISTA boja kao aktivno stanje obicnih ponasanja (.abtn-anim.active),
+  da je vizuelno dosljedno; isti klik ga ponovo gasi (toggle)*/
+.abtn-special.active {
+  background: linear-gradient(135deg, #c77dff, #4d96ff);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(199,125,255,.35);
+}
+
+/* Lista vec pokrenutih animacija - svaki red ima naziv ponasanja + svoje Stop dugme */
+.anim-running-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.anim-running-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #f3e9ff;
+  border: 1.5px solid #e0c3ff;
+  border-radius: 10px;
+  padding: 5px 6px 5px 9px;
+  transition: background .15s, border-color .15s;
+}
+/*Red animacije ciji oblik je trenutno selektovan na canvasu - potamnjen da se odmah vidi veza*/
+.anim-running-row.is-selected-shape {
+  background: #7b2fbf;
+  border-color: #5a1f94;
+}
+.anim-running-row.is-selected-shape .anim-row-label { color: #fff; }
+.anim-row-label {
+  font-family: 'Fredoka One', cursive;
+  font-size: .66rem;
+  color: #7b2fbf;
+}
+.anim-row-stop {
+  border: none;
+  background: #ffe0e0;
+  color: #e53935;
+  border-radius: 7px;
+  width: 22px;
+  height: 22px;
+  font-size: .7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .15s;
   flex-shrink: 0;
+}
+.anim-row-stop:hover  { transform: scale(1.1); }
+.anim-row-stop:active { transform: scale(.9); }
+
+/*Preview kruzic koji prikazuje trenutnu debljinu olovke*/
+.pen-size-preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 2px;
+}
+.pen-size-dot {
+  display: block;
+  border-radius: 50%;
+  background: #ff6b6b;
+  transition: width .1s, height .1s;
 }
 
 /*Shapes naslov*/
 .panel-title {
+  grid-column: 1 / -1; /*puna sirina reda u grid layoutu (span sve 3 kolone)*/
+  width: 100%;
   font-family: 'Fredoka One', cursive;
   font-size: 1.05rem;
   color: #ff8c42;
   letter-spacing: 1px;
   margin-bottom: 2px;
+  text-align: center;
 }
 
-/*Dugme za oblik*/
-.shape-btn {
-  width: 100px;
-  background: #fff;
-  border: 2.5px solid var(--border-color);
-  border-radius: 16px;
-  padding: 5px 6px 4px;
+/* ── MODE SELECT STRANICA ──────────────────────────────────────
+  Ekran "What do you want to play?" izmedju splash i index */
+.mode-select-body {
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: #f5e0cc; /*ista nijansa kao splash.html - na skoro bijeloj (--bg) providni oblici izgledaju blijedo*/
+}
+
+/* Plutajuci oblici u pozadini - identicno kao na splash.html, radi vizuelne konzistentnosti */
+.shape {
+  position: fixed;
+  opacity: 0.18;
+  pointer-events: none;
+  border-radius: 12px;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(110vh) rotate(0deg);   }
+  100% { transform: translateY(-120vh) rotate(360deg); }
+}
+
+.mode-select-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  padding: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+/*Logo koji blago "pluta" gore-dole iznad naslova - isti pokret kao na splash.html*/
+.floating-logo {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 24px rgba(255,120,40,0.22));
+  animation: floatingLogoBob 3s ease-in-out infinite;
+  margin-bottom: -16px; /*malo priblizi logo naslovu ispod njega*/
+}
+@keyframes floatingLogoBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+
+.mode-select-title {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 4.4rem;
+  text-align: center;
+  background: linear-gradient(90deg, #ff8c42, #ff6b6b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.5px;
+  filter: drop-shadow(0 4px 18px rgba(255,120,70,.35));
+  margin-bottom: 4px;
+}
+
+.mode-grid {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Veliko mode dugme - isti vizuelni jezik kao shape-btn/tool-btn, samo uvecano.
+   Peachy gradijent pozadina (umjesto ravne bijele) da se uklopi sa ostatkom sajta i ozivi karticu */
+.mode-btn {
+  width: 220px;
+  background: linear-gradient(160deg, #fffdfa 0%, #fff3e6 55%, #ffe9d9 100%);
+  border: 3px solid var(--border-color);
+  border-radius: 28px;
+  padding: 28px 18px 22px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 14px;
+  transition: all .2s;
+  box-shadow: 0 8px 22px rgba(255,140,80,.2), inset 0 1px 0 rgba(255,255,255,.6);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+/* Blagi sjajni "highlight" u gornjem uglu kartice - dodaje dubinu bez dodatnih boja */
+.mode-btn::before {
+  content: '';
+  position: absolute;
+  top: -40%; left: -20%;
+  width: 90%; height: 90%;
+  background: radial-gradient(circle, rgba(255,255,255,.55) 0%, transparent 70%);
+  pointer-events: none;
+}
+.mode-btn:hover {
+  transform: translateY(-6px) scale(1.06);
+  box-shadow: 0 16px 34px rgba(255,140,80,.3), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.mode-btn:active { transform: scale(.96); }
+
+/* Krug iza ikone - jedna blaga akcentna boja po dugmetu, umjesto sarenog gradijenta */
+.mode-btn .mode-icon-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .2s;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+.mode-btn:hover .mode-icon-wrap { transform: scale(1.1) rotate(-4deg); }
+.mode-btn .mode-icon { font-size: 2.6rem; line-height: 1; }
+
+.mode-btn .mode-label {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.15rem;
+  color: #555;
+  letter-spacing: .5px;
+  position: relative;
+  z-index: 1;
+}
+.mode-btn .mode-sub {
+  font-family: 'Nunito', sans-serif;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #aaa;
+  text-align: center;
+}
+
+/* Svako dugme ima jednu blagu boju za krug oko ikone, ali ivica na hover je UVIJEK
+   ista narandzasta boja - konzistentno kroz cijelu aplikaciju */
+.mode-btn.freestyle .mode-icon-wrap { background: #e3f0ff; }
+.mode-btn.exercise .mode-icon-wrap { background: #e6f7ea; }
+.mode-btn.challenge .mode-icon-wrap { background: #fdeaf1; }
+
+/* Exercise-select stranica - 5 kategorija vjezbi, malo uze kartice da svih 5 lijepo stane */
+.exercise-grid .mode-btn { width: 190px; }
+.exercise-select-title { font-size: 3.4rem; }
+
+.mode-btn.ex-dots .mode-icon-wrap   { background: #e3f0ff; }
+.mode-btn.ex-rotate .mode-icon-wrap { background: #fdeaf1; }
+.mode-btn.ex-resize .mode-icon-wrap { background: #e6f7ea; }
+.mode-btn.ex-name .mode-icon-wrap   { background: #fdeaf1; }
+.mode-btn.ex-bigger .mode-icon-wrap { background: #f3e9ff; }
+.mode-btn.ex-half .mode-icon-wrap   { background: #fff3d6; }
+
+/* Hover - ista narandzasta ivica/sjenka za SVA dugmad na mode-select i exercise-select */
+.mode-btn.freestyle:hover,
+.mode-btn.exercise:hover,
+.mode-btn.challenge:hover,
+.mode-btn.ex-dots:hover,
+.mode-btn.ex-rotate:hover,
+.mode-btn.ex-resize:hover,
+.mode-btn.ex-name:hover,
+.mode-btn.ex-bigger:hover,
+.mode-btn.ex-half:hover {
+  border-color: #ffb347;
+  box-shadow: 0 14px 30px rgba(255,179,71,.25);
+}
+
+/*Dugme za oblik*/
+.shape-btn {
+  width: 58px;
+  min-width: 0; /*sprecava da grid/flex "auto" minimum sirine (racunat iz sadrzaja) gura
+    dugme (i cijeli grid red) sire nego deklarisanih 58px*/
+  background: #fff;
+  border: 2.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 5px 4px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   transition: all .18s;
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
@@ -118,8 +502,13 @@ header {
 
 .shape-btn .label {
   font-family: 'Fredoka One', cursive;
-  font-size: .78rem;
+  font-size: .6rem;
   color: #666;
+  text-align: center;
+  line-height: 1.1;
+  overflow-wrap: break-word; /*duge rijeci bez razmaka (LIGHTNING, RECTANGLE...) se sad
+    mogu prelomiti u novi red umjesto da guraju dugme sire*/
+  width: 100%;
 }
 
 /*Kontejner za ikonu oblika*/
@@ -193,7 +582,132 @@ header {
   font-size: .88rem;
   color: #888;
   letter-spacing: .5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
+
+/* "?" dugme pored naslova slajdera */
+.prop-info-btn {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: #ffe0b2;
+  color: #e65100;
+  font-size: .72rem;
+  font-family: 'Fredoka One', cursive;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s, transform .15s;
+  line-height: 1;
+  padding: 0;
+}
+.prop-info-btn:hover { background: #ffb74d; transform: scale(1.15); }
+
+/*Kutija sa TRENUTNIM zadatkom na vrhu desnog panela u Exercise Mode-u*/
+.ex-task-group { margin-bottom: 4px; }
+.ex-task-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: .86rem;
+  font-weight: 700;
+  color: #7a4a1a;
+  background: #fff3e0;
+  border: 2px solid #ffd8a8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  line-height: 1.4;
+}
+
+/*═══════════════════════════════════════════════════════════════
+  ZVUK - "procitaj naglas" dugmad
+  ═══════════════════════════════════════════════════════════════*/
+/*Malo okruglo zvucnik-dugme pored ex-info-text u vjezbama*/
+.ex-speak-btn, .challenge-speak-btn {
+  border: none;
+  background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(255,140,80,.4);
+  transition: transform .15s;
+}
+.ex-speak-btn:hover, .challenge-speak-btn:hover { transform: scale(1.12); }
+.ex-speak-btn:active, .challenge-speak-btn:active { transform: scale(.9); }
+
+/*Pulsira dok TTS traje - vizuelni fidbek djetetu da se "nesto cita" upravo sada*/
+.ex-speak-btn.speaking, .challenge-speak-btn.speaking, .prop-info-btn.speaking, .abtn-anim.speaking, .cbtn-hint.speaking, .abtn-special.speaking {
+  animation: speakPulse 0.8s ease-in-out infinite;
+}
+@keyframes speakPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,140,80,.55); }
+  50%      { box-shadow: 0 0 0 9px rgba(255,140,80,0); }
+}
+
+/*Dugme iznad ex-info-text - centrirano, malo odvojeno od teksta ispod*/
+.ex-info-speak-wrap { display: flex; justify-content: center; }
+
+/*Zvucnik u Challenge baru - odmah pored teksta zadatka*/
+.challenge-speak-btn { width: 28px; height: 28px; min-width: 28px; font-size: .9rem; margin-left: 4px; }
+
+/* Tooltip balon koji se pozicionira u odnosu na viewport (fixed), ne na roditelja */
+.prop-tooltip {
+  position: fixed;
+  background: #fff8f0;
+  border: 2.5px solid #ffb74d;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: .82rem;
+  font-weight: 700;
+  color: #5a3a00;
+  white-space: normal;
+  width: 190px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(255,140,50,.18);
+  z-index: 9999;
+  pointer-events: none;
+  animation: tooltipPop .18s ease;
+  line-height: 1.45;
+}
+/* Strelica prema dolje (tooltip je iznad dugmeta) */
+.prop-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--arrow-left, 50%);
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: #ffb74d;
+}
+/* Strelica prema gore (tooltip je ispod dugmeta) */
+.prop-tooltip--below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: #ffb74d;
+}
+/* Wrapper - samo drzi dugme, vise ne pozicionira tooltip */
+.prop-info-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+@keyframes tooltipPop {
+  from { transform: translateY(4px); }
+  to   { transform: translateY(0);   }
+}
+
 
 /*PALETA BOJA*/
 .color-grid {
@@ -250,7 +764,83 @@ header {
 .abtn:hover  { transform: scale(1.04); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
 .abtn:active { transform: scale(.94); }
 .abtn-dup    { background: #fff3e0; color: #e65100; }
+
+/*Mikrofon dugme (Name That Shape - odgovori glasom) - veliko, okruglo, samo emoji*/
+.mic-row { display: flex; justify-content: center; margin-top: 6px; }
+.mic-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+  color: #fff;
+  font-size: 1.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(255,120,80,.4);
+  transition: transform .15s;
+}
+.mic-btn:hover:not(:disabled) { transform: scale(1.08); }
+.mic-btn:active:not(:disabled) { transform: scale(.94); }
+.mic-btn:disabled { cursor: default; }
+.mic-btn.listening {
+  animation: micPulse 1s ease-in-out infinite;
+  background: linear-gradient(135deg, #ff4757, #ff6b6b);
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,90,90,.55); }
+  50%      { box-shadow: 0 0 0 14px rgba(255,90,90,0); }
+}
 .abtn-delete { background: #ffe0e0; color: #e53935; }
+
+/*Dugmad za FLIP vjezbu - toggle stil, ljubicasta tema (ista boja kao ex-flip mode dugme)*/
+.flip-toggle-btn {
+  background: #f3e9ff;
+  color: #7b2fbf;
+  border: 2.5px solid #e6d2ff;
+  font-size: 1rem;
+  padding: 12px;
+}
+.flip-toggle-btn.active {
+  background: linear-gradient(135deg, #c77dff, #9d4edd);
+  color: #fff;
+  border-color: #9d4edd;
+  box-shadow: 0 0 0 3px rgba(199,125,255,.35);
+}
+/*Pulsiranje dugmeta tokom hinta - jasno pokazuje koje dugme dijete treba pritisnuti*/
+@keyframes flipHintPulse {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(199,125,255,.6); }
+  50%      { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(199,125,255,0); }
+}
+.flip-hint-pulse { animation: flipHintPulse .9s ease-in-out 3; }
+
+/* Name That Shape - answer buttons */
+.name-answer-btn {
+  width: 100%;
+  background: #f9f0ff;
+  color: #5a1f8a;
+  border: 2.5px solid #e6d2ff;
+  border-radius: 14px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  padding: 11px 8px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .12s;
+  text-align: center;
+}
+.name-answer-btn:hover { background: #eedeff; border-color: #c77dff; transform: scale(1.03); }
+.name-answer-btn.correct  { background: #d4f7dc; border-color: #6bcb77; color: #1a6e2e; }
+.name-answer-btn.wrong    { background: #ffe0e0; border-color: #e53935; color: #b71c1c; }
+.name-answer-btn:disabled { cursor: default; transform: none; }
+
+/* Bigger or Smaller - order indicator on shapes */
+@keyframes sizeCorrect {
+  0%   { transform: scale(1);    }
+  50%  { transform: scale(1.12); }
+  100% { transform: scale(1);    }
+}
 
 /*STILOVI ZA DUGMAD U HEADERU
 Specifični stilovi za Home i Music dugmad*/
@@ -267,8 +857,9 @@ Specifični stilovi za Home i Music dugmad*/
 
 .btn-random { background: linear-gradient(135deg, #c77dff, #4d96ff); color: #fff; border: none; }
 
-/* ── PEACHY BACKGROUND ─────────────────────────────────────────────────────── */
-body {
+/*peachy pozadina - SAMO za radne (canvas) stranice; mode-select i exercise-select
+  namjerno zadrzavaju ravnu --bg nijansu da plutajuci oblici ne "potamne"*/
+body:not(.mode-select-body) {
   background: linear-gradient(135deg, #fde8d8 0%, #fdf0e8 40%, #fce8f0 100%);
 }
 
@@ -282,6 +873,39 @@ header {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
+}
+
+/* Bedz trenutnog moda u sredini headera - klikljiv, vodi na promjenu moda */
+.mode-badge {
+  font-family: 'Fredoka One', cursive;
+  font-size: .95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #b3d9ff;
+  background: linear-gradient(135deg, #e8f4fd, #f0f8ff);
+  color: #4d96ff;
+  border-radius: 50px;
+  padding: 7px 16px 7px 14px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, background .2s, border-color .2s, color .2s;
+}
+.mode-badge:hover  { transform: scale(1.06); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.mode-badge:active { transform: scale(.96); }
+
+/* Mala ikonica "switch" - signalizira da je bedz klikljiv i mijenja mod */
+.mode-badge-switch {
+  font-size: .85rem;
+  opacity: .55;
+  transition: transform .2s;
+}
+.mode-badge:hover .mode-badge-switch { transform: rotate(180deg); opacity: .9; }
+
+/* Boja bedza se mijenja u zavisnosti od aktivnog moda */
+.mode-badge.challenge-mode {
+  border-color: #f8b3d9;
+  background: linear-gradient(135deg, #fdeaf1, #fff0f6);
+  color: #f72585;
 }
 
 .left-panel {
@@ -307,14 +931,14 @@ header {
   background: rgba(255,252,248,0.9);
 }
 
-/* ── HEADER CHALLENGE BUTTON ───────────────────────────────────────────────── */
+/*challenge dugnme*/
 .btn-challenge-mode { background: linear-gradient(135deg, #7209b7, #f72585); color: #fff; border: none; }
 .btn-challenge-mode.active { background: linear-gradient(135deg, #f72585, #7209b7); box-shadow: 0 0 0 3px rgba(247,37,133,0.35); }
 
-/* ── DELETE ALL ────────────────────────────────────────────────────────────── */
+/* delete all*/
 .abtn-delete-all { background: #fde0e0; color: #b71c1c; border: 1.5px solid #ffcdd2; }
 
-/* ── CHALLENGE BAR ─────────────────────────────────────────────────────────── */
+/*challenge bar*/
 .challenge-bar {
   display: flex;
   align-items: center;
@@ -370,6 +994,17 @@ header {
 }
 .challenge-result-text.ok   { background: #d4f5d4; color: #1b5e20; }
 .challenge-result-text.fail { background: #fde0e0; color: #b71c1c; }
+
+/* Hint poruka - zlatno-zuta, vizuelno razlicita od ok/fail rezultata zadatka */
+.challenge-hint-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: .85rem;
+  padding: 3px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  background: #fff3cd;
+  color: #8a6500;
+}
 
 .challenge-mid {
   display: flex;
@@ -436,11 +1071,12 @@ header {
 .cbtn:active:not(:disabled) { transform: scale(.94); }
 .cbtn:disabled { opacity: 0.4; cursor: default; }
 .cbtn-new   { background: linear-gradient(135deg, #f72585, #ff8c42); color: #fff; }
+.cbtn-hint  { background: linear-gradient(135deg, #ffd93d, #ffb347); color: #6b4500; }
 .cbtn-check { background: linear-gradient(135deg, #6bcb77, #4d96ff); color: #fff; }
 .cbtn-reset { background: #ffe0e0; color: #e53935; }
 
-/* ── CONGRATS & GAME OVER ──────────────────────────────────────────────────── */
-#congrats-overlay, #gameover-overlay {
+/*pobjeda ili gubitak*/
+#congrats-overlay, #gameover-overlay, #exercise-done-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.55);
@@ -453,7 +1089,7 @@ header {
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-#congrats-popup, #gameover-popup {
+#congrats-popup, #gameover-popup, #exercise-done-popup {
   border-radius: 28px;
   padding: 40px 48px 36px;
   max-width: 400px;
@@ -471,7 +1107,7 @@ header {
   to   { transform: scale(1);   opacity: 1; }
 }
 
-#congrats-popup {
+#congrats-popup, #exercise-done-popup {
   background: linear-gradient(135deg, #fff9f0, #fff0fc);
   border: 3px solid #ffd93d;
   box-shadow: 0 16px 60px rgba(255,180,50,.35);
@@ -515,6 +1151,15 @@ header {
   border-radius: 50px;
 }
 
+.exercise-done-score-wrap {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.5rem;
+  color: #ff8c42;
+  background: #fff3e0;
+  padding: 8px 28px;
+  border-radius: 50px;
+}
+
 .gameover-score-wrap {
   font-family: 'Fredoka One', cursive;
   font-size: 1.3rem;
@@ -524,7 +1169,7 @@ header {
   border-radius: 50px;
 }
 
-#btn-congrats-close, #btn-gameover-close {
+#btn-congrats-close, #btn-gameover-close, #btn-exercise-done-close {
   font-family: 'Fredoka One', cursive;
   font-size: 1.1rem;
   border: none;
@@ -534,6 +1179,231 @@ header {
   margin-top: 4px;
   transition: transform .15s, box-shadow .15s;
 }
-#btn-congrats-close:hover, #btn-gameover-close:hover { transform: scale(1.07); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
-#btn-congrats-close { background: linear-gradient(135deg, #ffd93d, #ff8c42); color: #fff; }
+#btn-congrats-close:hover, #btn-gameover-close:hover, #btn-exercise-done-close:hover { transform: scale(1.07); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+#btn-congrats-close, #btn-exercise-done-close { background: linear-gradient(135deg, #ffd93d, #ff8c42); color: #fff; }
 #btn-gameover-close { background: linear-gradient(135deg, #f72585, #7209b7); color: #fff; }
+
+/* ── EXERCISE MODE ──────────────────────────────────────────────
+  Jednostavan canvas ekran za vjezbe, bez shape/pen panela */
+.exercise-body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, #fde8d8 0%, #fdf0e8 40%, #fce8f0 100%);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Bedz naziva kategorije u sredini headera - identican stil kao mode-badge na index.html */
+.exercise-title-badge {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid var(--border-color);
+  background: #fff8ee;
+  color: #ff8c42;
+  border-radius: 50px;
+  padding: 7px 18px;
+}
+
+/* Mali, suptilni progress indikator - sive tackice u donjem baru, pored Hint/Check dugmica */
+.ex-progress-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin: 4px 0;
+}
+.ex-progress-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e0e0e0;
+  transition: all .2s;
+}
+.ex-progress-dot.active { background: #ff8c42; transform: scale(1.3); }
+.ex-progress-dot.done   { background: #6bcb77; }
+.ex-progress-dot.wrong  { background: #e53935; }
+.ex-progress-dot.pop    { animation: exDotPop .3s ease; }
+@keyframes exDotPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.8); }
+  100% { transform: scale(1); }
+}
+
+/* Glavna povrsina - canvas centriran */
+.exercise-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 0;
+}
+.exercise-canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#ex-canvas {
+  background: #fffaf6;
+  border-radius: 20px;
+  border: 3px solid var(--border-color);
+  box-shadow: 0 8px 32px rgba(255,180,80,.15);
+  touch-action: none;
+}
+
+/* Donja traka - instrukcija + Retry/Check/Skip dugmici */
+.exercise-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 24px;
+  background: #fff;
+  border-top: 3px solid var(--border-color);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.exercise-instruction {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  color: #777;
+  flex: 1;
+  min-width: 0;
+}
+.exercise-instruction.ex-ok   { color: #1b5e20; }
+.exercise-instruction.ex-fail { color: #ff8c42; }
+.exercise-instruction.ex-hint { color: #8a6500; }
+.exercise-bar-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/*═══════════════════════════════════════════════════════════════
+  EXERCISE LIJEVI PANEL - dodatna "djecija" vizuelna objasnjenja
+  ═══════════════════════════════════════════════════════════════*/
+/*#ex-left-panel (samo exercise.html) je flex-kolona - NE dira .left-panel grid koji
+  koristi Freestyle (index.html) za 3 dugmeta oblika po redu*/
+#ex-left-panel {
+  display: flex;
+  flex-direction: column;
+}
+/*Red za Pen/Eraser dugmice - drzi ih jedno pored drugog kao ranije*/
+.ex-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.ex-info-box {
+  width: 100%;
+  flex: 1;              /*popunjava sav preostali prostor u panelu*/
+  min-height: 0;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed #ffd9a8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /*vertikalno centrirano u tom preostalom prostoru*/
+  gap: 12px;
+}
+/*Kad nema Tools dugmadi iznad (Rotate/Resize/Name/Bigger) - bez suvisne linije/margine na vrhu*/
+.ex-info-box:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+.ex-info-visual {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+.ex-info-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: .86rem;
+  font-weight: 700;
+  color: #6b6b6b;
+  text-align: center;
+  line-height: 1.55;
+  padding: 0 4px;
+}
+
+/*Match the Spin - kompas se stalno vrti u krug*/
+.ex-spin-demo { display: inline-block; animation: exSpin 3s linear infinite; }
+@keyframes exSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/*Resize to Fit - balon se naduvava i smanjuje*/
+.ex-balloon-demo { display: inline-block; animation: exBalloon 2.2s ease-in-out infinite; }
+@keyframes exBalloon {
+  0%, 100% { transform: scale(0.7); }
+  50%      { transform: scale(1.3); }
+}
+
+/*Complete the Half - veliki leptir kao primjer simetricne zivotinje (nezno "leprsa")*/
+.ex-butterfly-demo { display: flex; align-items: center; justify-content: center; min-height: 60px; }
+.ex-butterfly-demo span { display: inline-block; font-size: 2.4rem; animation: exButterflyFlap 1.8s ease-in-out infinite; }
+@keyframes exButterflyFlap {
+  0%, 100% { transform: scaleX(1)    rotate(0deg); }
+  50%      { transform: scaleX(0.92) rotate(-2deg); }
+}
+
+/*Complete the Half - dva djelica se "duplikuju" kao u ogledalu*/
+.ex-mirror-demo { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ex-mirror-line {
+  display: inline-block;
+  width: 2px;
+  height: 34px;
+  background: repeating-linear-gradient(180deg, #ffb347 0 5px, transparent 5px 10px);
+}
+.ex-mirror-flip { display: inline-block; transform: scaleX(-1); animation: exMirrorPulse 2.4s ease-in-out infinite; }
+@keyframes exMirrorPulse {
+  0%, 100% { opacity: .45; }
+  50%      { opacity: 1; }
+}
+
+/*Connect the Dots - linija se "crta" od tacke do tacke u petlji*/
+.ex-dots-demo svg { width: 88px; height: 48px; overflow: visible; }
+.ex-dots-demo .ex-dots-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: exDotsDraw 2.6s ease-in-out infinite;
+}
+@keyframes exDotsDraw {
+  0%   { stroke-dashoffset: 100; }
+  55%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/*Bigger or Smaller - stubici rastu kao stepenice*/
+.ex-bars-demo { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 58px; }
+.ex-bars-demo span {
+  display: block;
+  width: 13px;
+  background: linear-gradient(180deg, #ffb347, #ff6b6b);
+  border-radius: 4px 4px 0 0;
+  animation: exBarGrow 1.8s ease-in-out infinite;
+}
+.ex-bars-demo span:nth-child(1) { height: 14px; animation-delay: 0s;   }
+.ex-bars-demo span:nth-child(2) { height: 28px; animation-delay: .15s; }
+.ex-bars-demo span:nth-child(3) { height: 42px; animation-delay: .3s;  }
+.ex-bars-demo span:nth-child(4) { height: 56px; animation-delay: .45s; }
+@keyframes exBarGrow {
+  0%, 100% { transform: scaleY(0.85); }
+  50%      { transform: scaleY(1.1); }
+}
+
+/*Name That Shape - galerija predmeta iz stvarnog svijeta blago poskakuje*/
+.ex-gallery-demo { display: flex; gap: 12px; font-size: 1.7rem; }
+.ex-gallery-demo span { display: inline-block; animation: exGalleryBounce 1.6s ease-in-out infinite; }
+.ex-gallery-demo span:nth-child(2) { animation-delay: .2s; }
+.ex-gallery-demo span:nth-child(3) { animation-delay: .4s; }
+@keyframes exGalleryBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}

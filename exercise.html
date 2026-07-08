@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Toolkit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="icon" type="image/png" href="assets/images/bg.png">
+</head>
+<body class="exercise-body">
+
+  <!--HEADER-->
+  <header>
+    <img src="assets/images/bg.png" class="logo-img" alt="2D Toolkit">
+    <div class="header-center">
+      <div class="exercise-title-badge" id="exercise-title-badge">🔗 Connect the Dots</div>
+    </div>
+    <div class="header-btns">
+      <button class="hbtn btn-music" id="btn-music">🎵 Music</button>
+      <button class="hbtn btn-home" onclick="window.location.href='exercise-select.html'">↩ Back</button>
+    </div>
+  </header>
+
+  <!--Main area-->
+  <div class="main">
+    <div class="left-panel" id="ex-left-panel"></div>
+    <div class="canvas-wrap">
+      <canvas id="ex-canvas"></canvas>
+    </div>
+    <div class="right-panel" id="ex-right-panel"></div>
+  </div>
+
+  <!-- Vjezba zavrsena overlay -->
+  <div id="exercise-done-overlay" style="display:none;">
+    <div id="exercise-done-popup">
+      <div class="congrats-emoji" id="exercise-done-emoji">🎉</div>
+      <div class="congrats-title" id="exercise-done-title">Great Job!</div>
+      <div class="exercise-done-score-wrap">
+        <span id="exercise-done-score">0/0</span>
+      </div>
+      <div class="congrats-sub" id="exercise-done-sub">You finished all the exercises!</div>
+      <button id="btn-exercise-done-close">↩ Back to Exercises</button>
+    </div>
+  </div>
+
+  <audio id="bg-music" loop>
+    <source src="assets/audio/bg-music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="src/exercise.js"></script>
+</body>
+</html>

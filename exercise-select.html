@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Toolkit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="icon" type="image/png" href="assets/images/bg.png">
+</head>
+<body class="mode-select-body">
+
+  <!--HEADER - identican kao na mode-select.html, Home vodi nazad na izbor moda-->
+  <header>
+    <img src="assets/images/bg.png" class="logo-img" alt="2D Toolkit">
+    <div class="header-btns">
+      <button class="hbtn btn-home" onclick="window.location.href='mode-select.html'">↩ Back</button>
+    </div>
+  </header>
+
+  <!--Glavni sadrzaj - naslov i 5 velikih dugmica, jedno po kategoriji vjezbe-->
+  <div class="mode-select-main">
+    <img src="assets/images/bg.png" class="floating-logo" alt="2D Toolkit">
+    <div class="mode-select-title exercise-select-title">Pick a Skill to Practice!</div>
+
+    <div class="mode-grid exercise-grid">
+      <button class="mode-btn ex-name" onclick="window.location.href='exercise.html?type=name'">
+        <div class="mode-icon-wrap"><div class="mode-icon">🔤</div></div>
+        <div class="mode-label">NAME THAT SHAPE</div>
+        <div class="mode-sub">Can you name the shape?</div>
+      </button>
+
+      <button class="mode-btn ex-dots" onclick="window.location.href='exercise.html?type=dots'">
+        <div class="mode-icon-wrap"><div class="mode-icon">🔗</div></div>
+        <div class="mode-label">CONNECT THE DOTS</div>
+        <div class="mode-sub">Connect the dots and see what you got!</div>
+      </button>
+
+      <button class="mode-btn ex-bigger" onclick="window.location.href='exercise.html?type=bigger'">
+        <div class="mode-icon-wrap"><div class="mode-icon">🔍</div></div>
+        <div class="mode-label">BIGGER OR SMALLER?</div>
+        <div class="mode-sub">Click the shapes in size order!</div>
+      </button>
+
+      <button class="mode-btn ex-resize" onclick="window.location.href='exercise.html?type=resize'">
+        <div class="mode-icon-wrap"><div class="mode-icon">📏</div></div>
+        <div class="mode-label">RESIZE TO FIT</div>
+        <div class="mode-sub">Make it just the right size!</div>
+      </button>
+
+      <button class="mode-btn ex-rotate" onclick="window.location.href='exercise.html?type=rotate'">
+        <div class="mode-icon-wrap"><div class="mode-icon">🔄</div></div>
+        <div class="mode-label">MATCH THE SPIN</div>
+        <div class="mode-sub">Turn the shape to match!</div>
+      </button>
+
+      <button class="mode-btn ex-half" onclick="window.location.href='exercise.html?type=half'">
+        <div class="mode-icon-wrap"><div class="mode-icon">🧩</div></div>
+        <div class="mode-label">COMPLETE THE HALF</div>
+        <div class="mode-sub">Finish the matching side!</div>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Ista plutajuca pozadina kao na mode-select.html, za vizuelnu konzistentnost izmedju ekrana
+    const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#c77dff','#ff8c42','#f72585','#00b4d8','#06d6a0','#ffb347'];
+    const shapeTypes = ['circle', 'rect', 'triangle', 'star', 'diamond'];
+
+    for (let i = 0; i < 60; i++) {
+      const el = document.createElement('div');
+      el.className = 'shape';
+      const size = 16 + Math.random() * 64;
+      el.style.width  = size + 'px';
+      el.style.height = size + 'px';
+      el.style.left   = (Math.random() * 105) + 'vw';
+      el.style.bottom = '-80px';
+      el.style.position = 'fixed';
+      el.style.pointerEvents = 'none';
+      el.style.borderRadius = '12px';
+      el.style.animation = 'floatUp linear infinite';
+      el.style.background = colors[i % colors.length];
+      el.style.opacity = (0.10 + Math.random() * 0.18).toFixed(2);
+      const st = shapeTypes[Math.floor(Math.random() * shapeTypes.length)];
+      if (st === 'circle')        el.style.borderRadius = '50%';
+      else if (st === 'rect')     el.style.borderRadius = '6px';
+      else if (st === 'diamond')  { el.style.borderRadius = '4px'; el.style.transform = 'rotate(45deg)'; }
+      else if (st === 'triangle') {
+        el.style.background = 'transparent';
+        el.style.width = '0'; el.style.height = '0';
+        el.style.borderLeft   = (size/2) + 'px solid transparent';
+        el.style.borderRight  = (size/2) + 'px solid transparent';
+        el.style.borderBottom = size + 'px solid ' + colors[i % colors.length];
+      } else if (st === 'star') {
+        el.style.borderRadius = '2px';
+        el.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
+      }
+      el.style.animationDuration = (14 + Math.random() * 18) + 's';
+      el.style.animationDelay   = -(Math.random() * 36) + 's';
+      document.body.insertBefore(el, document.querySelector('header'));
+    }
+
+    //=================================================================
+    // ZVUK - kad se kursorom predje preko dugmeta vjezbe, izgovara se
+    // ime vjezbe i njen kratak opis (Web Speech API, ugradjen u browser)
+    //=================================================================
+    let ttsVoice = null;
+    function pickKidVoice() {
+      if (!window.speechSynthesis) return;
+      const voices = window.speechSynthesis.getVoices();
+      const isFemale = v => /female/i.test(v.name);
+      const isMale   = v => !isFemale(v) && /male|david|mark|guy|daniel|alex\b|fred\b|george|james|ryan|thomas/i.test(v.name);
+      ttsVoice = voices.find(v => /en/i.test(v.lang) && isMale(v))
+              || voices.find(v => /en/i.test(v.lang) && !isFemale(v))
+              || voices.find(v => /en/i.test(v.lang))
+              || voices[0] || null;
+    }
+    if (window.speechSynthesis) {
+      pickKidVoice();
+      window.speechSynthesis.onvoiceschanged = pickKidVoice;
+    }
+    function speakText(text) {
+      if (!window.speechSynthesis || !text) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang  = 'en-US';
+      utter.rate  = 0.92;
+      utter.pitch = 1.15;
+      if (ttsVoice) utter.voice = ttsVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Hover na dugme -> nakon kratke pauze izgovara ime i opis te vjezbe.
+    // Napustanje dugmeta prije isteka pauze - otkazuje (sprecava spam na brz prolazak misa)
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      let hoverTimer = null;
+      btn.addEventListener('mouseenter', () => {
+        const label = btn.querySelector('.mode-label')?.textContent || '';
+        const sub   = btn.querySelector('.mode-sub')?.textContent || '';
+        hoverTimer = setTimeout(() => speakText(`${label}. ${sub}`), 250);
+      });
+      btn.addEventListener('mouseleave', () => {
+        if (hoverTimer) clearTimeout(hoverTimer);
+      });
+    });
+
+    // Procitaj naslov strane naglas cim se udje na ovaj ekran
+    speakText(document.querySelector('.mode-select-title')?.textContent || '');
+  </script>
+
+</body>
+</html>

@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2D Toolkit 🎨</title>
+  <title>2D Toolkit</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/style.css">
+  <link rel="icon" type="image/png" href="assets/images/bg.png">
 </head>
 <body>
 
   <!--HEADER-->
   <header>
     <img src="assets/images/bg.png" class="logo-img" alt="2D Toolkit">
-    <!--Challenge Mode - centred-->
+    <!--Bedz trenutnog moda - centriran, klik vodi na promjenu moda-->
     <div class="header-center">
-      <button class="hbtn btn-challenge-mode" id="btn-challenge-mode">🏆 Challenge Mode</button>
+      <button class="mode-badge" id="mode-badge" onclick="window.location.href='mode-select.html'">
+        <span id="mode-badge-icon">🎨</span>
+        <span id="mode-badge-text">Freestyle Mode</span>
+        <span class="mode-badge-switch">⇄</span>
+      </button>
     </div>
     <!--Right buttons-->
     <div class="header-btns">
@@ -28,6 +33,22 @@
   <div class="main">
 
     <div class="left-panel">
+      <div class="panel-title">Tools</div>
+      <button class="tool-btn pen-btn" id="btn-pen">
+        <div class="shape-icon">✏️</div>
+        <div class="label">PEN</div>
+      </button>
+      <button class="tool-btn ruler-btn" id="btn-ruler">
+        <div class="shape-icon">📏</div>
+        <div class="label">RULER PEN</div>
+      </button>
+      <button class="tool-btn eraser-btn" id="btn-eraser">
+        <div class="shape-icon">🧽</div>
+        <div class="label">ERASER</div>
+      </button>
+
+      <div class="panel-divider"></div>
+
       <div class="panel-title">Shapes</div>
     </div>
 
@@ -36,17 +57,49 @@
     </div>
 
     <div class="right-panel">
-      <div class="props-title">✏️ Properties</div>
+      <div class="props-title" id="props-title">✏️ Properties</div>
 
       <div class="empty-state" id="empty-state">
         <div class="big-emoji">👆</div>
         <div>Tap a shape to edit it!</div>
       </div>
 
+      <div id="pen-props" style="display:none; flex-direction:column; gap:14px;">
+
+        <div class="prop-group" id="pen-color-group">
+          <div class="prop-label">Pen Color <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This is the colour your pen draws with! Pick any colour you like 🎨">?</button></span></div>
+          <div class="color-grid" id="pen-color-grid"></div>
+          <div class="custom-color-row">
+            <input type="color" id="pen-custom-color" value="#ff6b6b">
+            <span>Custom</span>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <div class="prop-label" id="pen-size-label">Thickness <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This makes your pen line thicker or thinner — like a fat marker or a thin pencil! ✏️">?</button></span></div>
+          <div class="slider-row">
+            <input type="range" id="pen-size-slider" min="1" max="40" value="6">
+            <span class="slider-val" id="pen-size-val">6px</span>
+          </div>
+          <div class="pen-size-preview-wrap">
+            <span class="pen-size-dot" id="pen-size-dot"></span>
+          </div>
+        </div>
+
+        <div class="prop-group" id="pen-actions-group">
+          <div class="prop-label">Actions</div>
+          <div class="action-btns">
+            <button class="abtn abtn-dup" id="btn-pen-undo">↩️ Undo Last Stroke</button>
+            <button class="abtn abtn-delete" id="btn-pen-clear">🗑 Clear All Drawing</button>
+          </div>
+        </div>
+
+      </div>
+
       <div id="props-content" style="display:none; flex-direction:column; gap:14px;">
 
         <div class="prop-group">
-          <div class="prop-label">Fill Color</div>
+          <div class="prop-label">Fill Color <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This changes the colour inside your shape — like colouring it in! 🖌️">?</button></span></div>
           <div class="color-grid" id="color-grid"></div>
           <div class="custom-color-row">
             <input type="color" id="custom-color" value="#ff6b6b">
@@ -55,7 +108,7 @@
         </div>
 
         <div class="prop-group">
-          <div class="prop-label">Rotation</div>
+          <div class="prop-label">Rotation <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This spins your shape around in a circle — like a spinning top! 🌀">?</button></span></div>
           <div class="slider-row">
             <input type="range" id="rotate-slider" min="0" max="360" value="0">
             <span class="slider-val" id="rotate-val">0°</span>
@@ -63,17 +116,59 @@
         </div>
 
         <div class="prop-group">
-          <div class="prop-label">Scale</div>
+          <div class="prop-label">Scale <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This makes your shape bigger or smaller — like a zoom button! 🔍">?</button></span></div>
           <div class="slider-row">
-            <input type="range" id="scale-slider" min="20" max="300" value="100">
+            <input type="range" id="scale-slider" min="20" max="1000" value="100">
             <span class="slider-val" id="scale-val">100%</span>
           </div>
         </div>
 
+        <div class="prop-group" id="thickness-group" style="display:none;">
+          <div class="prop-label">Thickness <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This makes your drawn line thicker or thinner — like switching between a marker and a pencil! ✏️">?</button></span></div>
+          <div class="slider-row">
+            <input type="range" id="thickness-slider" min="1" max="40" value="6">
+            <span class="slider-val" id="thickness-val">6px</span>
+          </div>
+        </div>
+
+        <div class="prop-group" id="flip-group">
+          <div class="prop-label">↕️ X-Axis Spin <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This tilts your shape up and down, like it's nodding its head! 🙆">?</button></span></div>
+          <div class="slider-row">
+            <input type="range" id="flipx-slider" min="0" max="360" value="0">
+            <span class="slider-val" id="flipx-val">0°</span>
+          </div>
+          <div class="prop-label" style="margin-top:6px;">↔️ Y-Axis Spin <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This tilts your shape left and right, like it's waving at you! 👋">?</button></span></div>
+          <div class="slider-row">
+            <input type="range" id="flipy-slider" min="0" max="360" value="0">
+            <span class="slider-val" id="flipy-val">0°</span>
+          </div>
+          <div class="prop-label" style="margin-top:8px;">
+            <button class="abtn abtn-dup" id="btn-dup" style="flex:1; margin-top:0;">📋 Duplicate</button>
+            <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This makes an exact copy of your shape and pops it right next to the original — great for making pairs, patterns, or a whole family of shapes without drawing each one again! 👯">?</button></span>
+          </div>
+        </div>
+
+        <div class="panel-divider" id="border-divider"></div>
+
+        <div class="prop-group" id="border-group">
+          <div class="prop-label">🖍️ Border Color <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This puts a coloured outline around your shape — like drawing around it with a crayon! 🖍️">?</button></span></div>
+          <div class="color-grid" id="border-color-grid"></div>
+          <div class="custom-color-row">
+            <input type="color" id="border-custom-color" value="#ff6b6b">
+            <span>Custom</span>
+          </div>
+          <div class="prop-label" style="margin-top:6px;">Border Thickness <span class="prop-info-wrap"><button class="prop-info-btn" data-tip="This makes the outline around your shape thicker or thinner! 📏">?</button></span></div>
+          <div class="slider-row">
+            <input type="range" id="border-thickness-slider" min="0" max="20" value="3">
+            <span class="slider-val" id="border-thickness-val">3px</span>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
         <div class="prop-group">
           <div class="prop-label">Actions</div>
           <div class="action-btns">
-            <button class="abtn abtn-dup"        id="btn-dup">📋 Duplicate</button>
             <button class="abtn abtn-delete"     id="btn-delete">🗑 Delete</button>
             <button class="abtn abtn-delete-all" id="btn-clear-props">🗑 Delete All</button>
           </div>
@@ -84,11 +179,12 @@
 
   </div>
 
-  <!--Challenge Bar - hidden by default-->
+  <!--Challenge Mode-->
   <div class="challenge-bar" id="challenge-bar" style="display:none;">
     <div class="challenge-left">
       <span class="challenge-badge easy" id="challenge-badge">⭐ EASY</span>
       <span class="challenge-text" id="challenge-text">Click 🎯 New Challenge to get a task!</span>
+      <button class="challenge-speak-btn" id="btn-challenge-speak" title="Read this out loud">🔊</button>
     </div>
     <div class="challenge-mid">
       <div class="challenge-lives" id="challenge-lives">
@@ -102,7 +198,7 @@
       </div>
     </div>
     <div class="challenge-right">
-      <button class="cbtn cbtn-new"   id="btn-new-challenge">🎯 New Challenge</button>
+      <button class="cbtn cbtn-hint"  id="btn-challenge-hint" disabled>💡 Hint (3 left)</button>
       <button class="cbtn cbtn-check" id="btn-challenge-check" disabled>✅ Check</button>
       <button class="cbtn cbtn-reset" id="btn-challenge-reset">↩ Reset</button>
     </div>
